@@ -1,0 +1,22 @@
+{
+    "name": "example-app",
+    "version": "0.0.0",
+    "description": "",
+    "main": "app.js",
+    "author": "",
+    "license": "Apache 2.0",
+    "type": "module",
+    "dependencies": {
+        "cli-color": "^1.0.0",
+        "dotenv": "^17.2.3",
+        "matrix-bot-sdk": "^0.7.1"
+    },
+    "devDependencies": {
+        "@types/cli-color": "^2.0.6",
+        "@types/node": "^24.8.1",
+        "typescript": "^5.6.2"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}
