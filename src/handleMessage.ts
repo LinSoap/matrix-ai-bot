@@ -5,7 +5,7 @@ import fs from "fs/promises";
 import path from "path";
 
 export interface MessageHandlerOptions {
-    matrixClient: sdk.MatrixClient;
+    client: sdk.MatrixClient;
     myUserId: string;
     myAccessToken: string;
     startTime: number;
@@ -23,7 +23,7 @@ export async function handleMatrixMessage(
     toStartOfTimeline: boolean,
     options: MessageHandlerOptions
 ) {
-    const { matrixClient, myUserId, myAccessToken, startTime } = options;
+    const { client, myUserId, myAccessToken, startTime } = options;
 
     // 早期返回：忽略不需要处理的事件
     if (
@@ -41,17 +41,18 @@ export async function handleMatrixMessage(
 
     // 处理文本消息
     if (content.msgtype === "m.text") {
-        await handleTextMessage(matrixClient, room, content);
+        console.log(`Handling text message from ${event.getSender()}: ${content.body}`);
+        await handleTextMessage(client, room, content);
     }
 
     // 处理图片消息
     if (content.msgtype === "m.image" && content.url) {
-        await handleImageMessage(matrixClient, room, content, myAccessToken);
+        await handleImageMessage(client, room, content, myAccessToken);
     }
 }
 
 async function handleTextMessage(
-    matrixClient: sdk.MatrixClient,
+    client: sdk.MatrixClient,
     room: any,
     content: any
 ) {
@@ -65,11 +66,16 @@ async function handleTextMessage(
                 continue: true,
                 permissionMode: "bypassPermissions",
                 model: "opus",
-                mcpServers
+                mcpServers,
+                // systemPrompt: {
+                //     type: "preset",
+                //     preset: "claude_code",
+                //     append: bot_prompt
+                // },
             }
         })) {
             if (message.type === "result" && message.subtype === "success") {
-                await matrixClient.sendMessage(room.roomId, {
+                await client.sendMessage(room.roomId, {
                     msgtype: sdk.MsgType.Text,
                     body: message.result,
                 });
@@ -77,7 +83,7 @@ async function handleTextMessage(
         }
     } catch (error) {
         console.error('Error handling text message:', error);
-        await matrixClient.sendMessage(room.roomId, {
+        await client.sendMessage(room.roomId, {
             msgtype: sdk.MsgType.Text,
             body: `❌ 处理消息时出错: ${error instanceof Error ? error.message : 'Unknown error'}`,
         });
